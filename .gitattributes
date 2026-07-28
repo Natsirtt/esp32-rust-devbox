@@ -1,0 +1,7 @@
+# Normalize all text files to LF, both in the repo and on checkout, so
+# behavior doesn't depend on core.autocrlf -- which differs between git
+# installs even on the same machine (e.g. Git for Windows vs Cygwin's
+# git). Matters especially for scripts/container-flash-runner.sh: a
+# CRLF-ending shell script fails inside the Linux container with a
+# confusing "/bin/sh^M: bad interpreter" error.
+* text=auto eol=lf

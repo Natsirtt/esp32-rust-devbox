@@ -1,0 +1,44 @@
+# Not meant to be run standalone -- copy the `dev` service below into your
+# own project's docker-compose.yml (merging with whatever else it already
+# has, e.g. volumes for your Cargo registry/target caches), and adjust the
+# three <PLACEHOLDER> spots. See README.md for the full explanation of why
+# `privileged`+`/dev` (not a static `devices:` list) and why the runner
+# override env var, specifically.
+services:
+  dev:
+    build:
+      context: .
+      args:
+        # Match your board's chip -- see
+        # https://hub.docker.com/r/espressif/idf-rust/tags
+        IDF_RUST_TAG: esp32s3_latest
+    working_dir: /workspace
+    # Lets `cargo run` flash/monitor the physical board over USB (see
+    # scripts/container-flash-runner.sh and README.md). Required together
+    # with the /dev bind mount below: privileged lifts the container's
+    # device-cgroup allow-list, but doesn't by itself make a host device
+    # that appears *after* the container started (e.g. after a reset)
+    # visible inside the container's own private /dev.
+    privileged: true
+    volumes:
+      - .:/workspace
+      # Live view of the host-side (docker-desktop WSL distro) /dev, so
+      # whatever ttyACM*/ttyUSB* node currently exists is visible without
+      # restarting the container -- needed because most ESP32 boards
+      # disconnect/reconnect mid-flash (DTR/RTS reset into the
+      # bootloader), which a static `devices:` entry wouldn't survive.
+      - /dev:/dev
+    environment:
+      # Overrides your project's own .cargo/config.toml runner for this
+      # container only -- Cargo's exact-triple env var always wins over a
+      # `[target.'cfg(...)']` table match, so the committed config file
+      # (used by the native host workflow) stays untouched. Replace
+      # <YOUR_TARGET_TRIPLE> with your actual target, uppercased with `-`
+      # -> `_` (e.g. a XIAO ESP32-S3 targeting xtensa-esp32s3-espidf
+      # becomes XTENSA_ESP32S3_ESPIDF; an ESP32-C3 targeting
+      # riscv32imc-esp-espidf becomes RISCV32IMC_ESP_ESPIDF). Invoked via
+      # `sh` rather than pointing straight at the script so it doesn't
+      # depend on the executable bit surviving a Windows bind mount.
+      CARGO_TARGET_<YOUR_TARGET_TRIPLE>_RUNNER: sh /workspace/scripts/container-flash-runner.sh
+    command: sleep infinity
+    tty: true

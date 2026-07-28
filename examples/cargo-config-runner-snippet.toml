@@ -1,0 +1,14 @@
+# Add this to your own project's .cargo/config.toml (the crate-level one,
+# next to your `target = "..."` line) -- it's what makes `cargo run` flash
+# and monitor at all, on both the native host AND inside this devbox's
+# container. The container-only override in docker-compose.snippet.yml
+# (CARGO_TARGET_<...>_RUNNER) takes precedence over this file when it's
+# set, so you don't need a separate container-specific config.toml.
+#
+# Replace 'xtensa-esp32s3-espidf' with your actual target triple.
+[target.'cfg(target_os = "espidf")']
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+
+[unstable]
+build-std = ["std", "panic_abort"]
