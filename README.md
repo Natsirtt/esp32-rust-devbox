@@ -4,10 +4,7 @@ A reusable Docker setup that lets `cargo run` build, flash, and monitor a
 physical ESP32-family board over USB from inside a container on Windows
 (Docker Desktop's WSL2 backend) -- something no existing published image
 or official tooling currently does end-to-end. Extracted from a working
-setup built and verified against real hardware on a
-[coffee-kiosk](https://github.com/Natsirtt/coffee-kiosk) project (ESP32-S3,
-XIAO board), then generalized here for reuse across future ESP32+Rust
-projects with different chips/displays.
+setup built and verified against real hardware on a XIAO ESP32-S3 board + TRMNL ePaper display project, then generalized here for reuse across future ESP32+Rust projects with different chips/displays.
 
 ## Why this exists
 
@@ -42,8 +39,7 @@ per-Docker-Desktop-session PowerShell script.
    `docker-compose.snippet.yml` into your own `docker-compose.yml`.
 2. Add `examples/cargo-config-runner-snippet.toml`'s content to your
    project's `.cargo/config.toml`, with your actual target triple.
-3. In `docker-compose.yml`, set `IDF_RUST_TAG` (see [available
-   tags](https://hub.docker.com/r/espressif/idf-rust/tags)) and
+3. In `docker-compose.yml`, set `IDF_RUST_TAG` (see [available tags](https://hub.docker.com/r/espressif/idf-rust/tags)) and
    `CARGO_TARGET_<...>_RUNNER` to match your chip.
 4. Every Docker Desktop session, board plugged in:
    ```powershell
@@ -57,8 +53,7 @@ per-Docker-Desktop-session PowerShell script.
 Docker Desktop's containers run inside a hidden WSL2 distro
 (`docker-desktop`), separate from any user-visible Ubuntu/etc distro --
 containers don't see host USB devices directly. `usbipd-win` bridges
-that gap by attaching a USB device into a specific WSL2 distro's kernel
-instance.
+that gap by attaching a USB device into a specific WSL2 distro's kernel instance.
 
 `attach-esp32-usb.ps1` automates the whole flow:
 
